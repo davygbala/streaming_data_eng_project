@@ -1,174 +1,112 @@
-# 🐦 Pipeline de Streaming Twitter — Kafka + Hive + Snowflake
+🚀 Pipeline de Streaming Twitter - Producteur Kafka (Projet 4)
 
-> \*\*Projet 4 — Data Engineering\*\*  
-> Pipeline complet d'ingestion, traitement et analyse en temps réel de données Twitter.
+Ce projet consiste en la mise en place d'un producteur de données en temps réel simulant un flux massif de tweets. Il est conçu pour alimenter un écosystème Big Data (Spark, Kafka Streams, Snowflake, etc.) afin de réaliser des analyses de sentiments, des suivis de tendances technologiques et des segmentations géographiques.
 
-\---
+📋 Présentation du Projet
 
-## 👥 Équipe
+L'objectif est de simuler l'activité de comptes majeurs de la tech (@elonmusk, @openai, etc.) en générant des messages réalistes basés sur un pool de 200 hashtags spécialisés dans la Data, l'IA et le Cloud.
 
-|Nom|Rôle|
-|-|-|
-|\[Membre 1]|Kafka — Producteur \& Consommateur|
-|\[Membre 2]|Hive — Transformations \& Analyses|
-|\[Membre 3]|Snowflake — Modélisation \& Chargement|
-|\[Membre 4]|Dashboard Power BI \& Rapport|
+Points clés :
 
-\---
+Simulation Réaliste : Utilisation de la bibliothèque Faker pour les données aléatoires et de templates de phrases contextuels.
 
-## 🏗️ Architecture du Pipeline
+Diversité linguistique : Support du français, de l'anglais et de l'arabe.
 
-```
-┌─────────────────────────────────────────────────────────────────┐
-│                     PIPELINE TWITTER                            │
-│                                                                 │
-│  API Twitter / Simulation                                       │
-│       │                                                         │
-│       ▼                                                         │
-│  ┌──────────┐    Topics Kafka     ┌──────────────┐              │
-│  │  Kafka   │ ──────────────────► │     Hive     │              │
-│  │ Producer │   twitter-tweets    │  (HDFS/ORC)  │              │
-│  └──────────┘                     └──────┬───────┘              │
-│                                          │ Export CSV           │
-│                                          ▼                      │
-│                                   ┌──────────────┐              │
-│                                   │  Snowflake   │              │
-│                                   │ (Star Schema)│              │
-│                                   └──────┬───────┘              │
-│                                          │                      │
-│                                          ▼                      │
-│                                   ┌──────────────┐              │
-│                                   │  Power BI /  │              │
-│                                   │   Superset   │              │
-│                                   └──────────────┘              │
-└─────────────────────────────────────────────────────────────────┘
-```
+Enrichissement de données : Chaque tweet inclut des coordonnées GPS, des métriques d'engagement (likes, retweets) et un label de sentiment.
 
-\---
+Haute Performance : Configuré pour envoyer jusqu'à des millions de messages avec une gestion fine des callbacks Kafka.
 
-## 📁 Structure du Projet
+🏗️ Architecture Technique
 
-```
-projet4-twitter-pipeline/
-│
-├── kafka/
-│   ├── kafka\_producer.py        # Producteur Kafka (tweets simulés)
-│   └── kafka\_consumer.py        # Consommateur vers HDFS
-│
-├── hive/
-│   └── hive\_analysis.hql        # Transformations + vues analytiques
-│
-├── snowflake/
-│   └── snowflake\_setup.sql      # Modèle en étoile + chargement
-│
-├── dashboard/                   # Fichiers Power BI (.pbix)
-│
-├── docs/
-│   ├── rapport\_final.docx       # Rapport complet
-│   └── presentation.pptx        # Diapositives de soutenance
-│
-└── README.md
-```
+Source : Script Python (Générateur de données).
 
-\---
+Transport : Apache Kafka (Broker).
 
-## ⭐ Modèle en Étoile (Snowflake)
+Format : Messages sérialisés en JSON (UTF-8).
 
-```
-         DIM\_USER          DIM\_TIME
-             │                │
-             └────────┬───────┘
-                      │
-          DIM\_HASHTAG─┤  FACT\_TWEETS  ├─DIM\_LOCATION
-                      │
-                      └─DIM\_SENTIMENT
-```
+Topics :
 
-### Tables de Dimensions
+twitter-tweets : Flux principal des messages.
 
-|Table|Description|Clé|
-|-|-|-|
-|`DIM\_USER`|Utilisateurs Twitter suivis|`user\_sk`|
-|`DIM\_HASHTAG`|Catalogue des hashtags|`hashtag\_sk`|
-|`DIM\_LOCATION`|Géographie (ville, pays)|`location\_sk`|
-|`DIM\_TIME`|Calendrier heure par heure|`time\_sk`|
-|`DIM\_SENTIMENT`|Référentiel de sentiments|`sentiment\_sk`|
+twitter-users : Informations sur les profils (optionnel).
 
-### Table de Fait
+🛠️ Installation et Configuration
 
-|Table|Description|
-|-|-|
-|`FACT\_TWEETS`|Tweets avec métriques (likes, RTs, engagement)|
-|`FACT\_TWEET\_HASHTAGS`|Association tweet ↔ hashtag (N:N)|
+1\. Prérequis
 
-\---
+Python 3.8+
 
-## 🚀 Démarrage Rapide
+Un cluster Apache Kafka (local ou cloud) en cours d'exécution.
 
-### Prérequis
+Les bibliothèques Python suivantes :
 
-```bash
-# Python
+code
+
+Bash
+
 pip install kafka-python faker
 
-# Services (via Docker)
-docker-compose up -d zookeeper kafka
-```
+2\. Démarrage de Kafka (Exemple local)
 
-### Lancement du Producer Kafka
+Assurez-vous que Zookeeper et Kafka sont lancés, puis créez le topic :
 
-```bash
-cd kafka/
-python kafka\_producer.py
-```
+code
 
-### Lancement du Consumer
+Bash
 
-```bash
-python kafka\_consumer.py
-```
+\# Création du topic
 
-### Exécution des scripts Hive
+kafka-topics.sh --create --topic twitter-tweets --bootstrap-server localhost:9092 --partitions 3 --replication-factor 1
 
-```bash
-hive -f hive/hive\_analysis.hql
-```
+3\. Exécution du Producteur
 
-### Chargement Snowflake
+code
 
-```sql
--- Exécuter dans Snowflake Worksheet
-source snowflake/snowflake\_setup.sql
-```
+Bash
 
-\---
+python twitter\_producer.py
 
-## 📊 Analyses Réalisées
+📊 Schéma des Données envoyées
 
-* **Analyse de sentiment** — répartition positif/négatif/neutre par utilisateur
-* **Popularité des hashtags** — Top 50 hashtags + évolution quotidienne
-* **Tendances géographiques** — Distribution mondiale des tweets
-* **Activité temporelle** — Heures de pointe, évolution hebdomadaire
-* **Taux d'engagement** — (likes + RTs + réponses) / followers × 100
+Chaque message envoyé à Kafka suit cette structure JSON :
 
-\---
+Champ	Description	Exemple
 
-## 🛠️ Stack Technique
+tweet\_id	Identifiant unique du tweet	4829302194
 
-|Composant|Technologie|
-|-|-|
-|Streaming|Apache Kafka 3.x|
-|Traitement|Apache Hive 3.x|
-|Entrepôt|Snowflake (free trial)|
-|Langage|Python 3.11|
-|Visualisation|Power BI / Apache Superset|
-|Orchestration|Apache Airflow (optionnel)|
+user\_handle	Compte utilisateur simulé	@googleai
 
-\---
+text	Contenu du tweet avec hashtags	"Le futur de #AI passe par #Kafka ! 🚀"
 
-## 📎 Liens
+sentiment\_label	Sentiment (positif, negatif, neutre)	positif
 
-* 📄 [Rapport complet](docs/rapport_final.docx)
-* 📊 [Présentation](docs/presentation.pptx)
-* 🐦 [Dataset Twitter simulé](data/)
+location\_city	Ville d'origine	Abidjan
+
+hashtags	Liste des hashtags utilisés	\["#AI", "#Kafka"]
+
+follower\_count	Nombre de followers au moment du tweet	1250000
+
+created\_at	Timestamp ISO 8601	2024-03-20T14:30:00Z
+
+⚙️ Paramétrage du Script
+
+Dans le fichier twitter\_producer.py, vous pouvez modifier les variables suivantes :
+
+KAFKA\_BOOTSTRAP\_SERVERS : Adresse de votre cluster.
+
+SENTIMENT\_WEIGHTS : Ajustez la répartition (ex: plus de tweets positifs).
+
+delay\_ms dans stream\_tweets() : Contrôle la vitesse d'envoi (débit).
+
+HASHTAGS\_POOL : La liste complète des 200 hashtags pour l'analyse de niche.
+
+🧪 Cas d'usage possibles (Next Steps)
+
+Analyse en temps réel : Utiliser Spark Streaming pour compter les hashtags les plus populaires par minute.
+
+Dashboard Géographique : Visualiser sur une carte les zones les plus actives (via Kibana ou Grafana).
+
+Stockage Long Terme : Envoyer les données filtrées vers un Data Lakehouse (Snowflake/Databricks).
+
+Projet : Data Engineering Streaming Pipeline n°4
 
